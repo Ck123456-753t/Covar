@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { boot, dateLabel, esc, idOf, listFrom, pageLayout, stateCard } from "./page-shell.js";
+import { boot, dateLabel, esc, idOf, listFrom, pageLayout, reportFatal, stateCard } from "./page-shell.js";
 
 const content = document.querySelector("#page-content");
 async function main() {
@@ -7,4 +7,4 @@ async function main() {
   content.innerHTML = stateCard("Loading notifications", "Fetching security and circle updates…", "loading");
   try { const result = await api.notifications(); const notifications = listFrom(result, "notifications"); content.innerHTML = pageLayout({ kicker: "Updates", title: "Notifications", copy: "Security and circle updates without private message content.", action: `<button class="button button--quiet" data-read-all type="button">Mark all read</button>`, content: `<section class="card list-panel"><div class="contact-list">${notifications.map((item) => `<div class="contact-row"><span class="device-icon" aria-hidden="true">✦</span><div><strong>${esc(item.title)}</strong><small>${esc(item.body)} · ${esc(dateLabel(item.createdAt))}</small></div>${item.readAt ? "<span class=\"badge\">Read</span>" : `<button class="button button--quiet" data-read="${esc(idOf(item))}" type="button">Mark read</button>`}</div>`).join("") || stateCard("All caught up", "You do not have any notifications yet.")}</div></section>` }); content.querySelector("[data-read-all]")?.addEventListener("click", async () => { await api.readAllNotifications(); main(); }); content.querySelectorAll("[data-read]").forEach((button) => button.addEventListener("click", async () => { await api.markNotificationRead(button.dataset.read); button.replaceWith(document.createTextNode("Read")); })); } catch (error) { content.innerHTML = pageLayout({ kicker: "Updates", title: "Notifications unavailable", content: stateCard("Could not load notifications", error.message, "error") }); }
 }
-main().catch(() => {});
+main().catch((error) => reportFatal(error, "notifications"));

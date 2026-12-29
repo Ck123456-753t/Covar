@@ -1,11 +1,11 @@
-import { api } from "./api.js";
+import { api, getApiErrorMessage } from "./api.js";
 
 const THEME_KEY = "covara-theme";
 const body = document.body;
 const root = document.documentElement;
 const rootPath = body.dataset.root || ".";
 
-export const esc = (value) => String(value ?? "")
+export const esc = (value) => getApiErrorMessage(value, "")
   .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
 
@@ -15,8 +15,8 @@ export const listFrom = (payload, key) => {
 };
 
 export const idOf = (item) => item?.id || item?._id || item?.userId || item?.conversationId || "";
-export const nameOf = (item) => item?.name || item?.displayName
-  || [item?.firstName, item?.lastName].filter(Boolean).join(" ") || item?.email || "Unknown";
+export const nameOf = (item) => getApiErrorMessage(item?.name || item?.displayName
+  || [item?.firstName, item?.lastName].filter(Boolean).join(" ") || item?.email, "Unknown");
 export const initials = (item) => nameOf(item).split(/\s+/).filter(Boolean).slice(0, 2)
   .map((part) => part[0]).join("").toUpperCase() || "C";
 export const dateLabel = (value) => value
@@ -82,25 +82,29 @@ export function pageLayout({ kicker, title, copy = "", action = "", content = ""
   return `<main class="page-container"><div class="page-header"><div><p class="eyebrow">${esc(kicker)}</p><h1>${esc(title)}</h1>${copy ? `<p class="page-header__copy">${esc(copy)}</p>` : ""}</div>${action}</div>${content}</main>`;
 }
 
-function setConnection(online, detail = "") {
-  const offline = !online || !navigator.onLine;
+function setConnection(state, detail = "") {
+  const offline = state === "offline" || !navigator.onLine;
   document.querySelector("[data-offline-banner]")?.toggleAttribute("hidden", !offline);
   const status = document.querySelector("[data-connection-status]");
   if (status) {
     status.textContent = offline ? "Offline" : (detail || "Connected");
-    status.dataset.state = offline ? "offline" : "online";
+    status.dataset.state = offline ? "offline" : state;
   }
   const footer = document.querySelector("[data-footer-status]");
-  if (footer) footer.textContent = offline ? "Offline shell available" : "Private by design";
+  if (footer) footer.textContent = offline
+    ? "Offline shell available"
+    : state === "backend-unavailable" ? "Backend unavailable · retrying"
+      : state === "backend-error" ? "Backend error · retry available" : "Private by design";
 }
 
 async function checkBackend() {
-  if (!navigator.onLine) return setConnection(false);
+  if (!navigator.onLine) return setConnection("offline");
   try {
     const health = await api.health();
-    setConnection(true, health?.database === "connected" ? "Backend connected" : "Database offline");
-  } catch {
-    setConnection(false, "Backend unavailable");
+    setConnection("online", health?.database === "connected" ? "Backend connected" : "Backend reachable · database unavailable");
+  } catch (error) {
+    const networkFailure = error?.kind === "network" || error?.kind === "timeout";
+    setConnection(networkFailure ? "backend-unavailable" : "backend-error", networkFailure ? "Backend unreachable" : "Backend error");
   }
 }
 
@@ -111,8 +115,30 @@ export function formData(form) {
 export function setFormStatus(form, message, state = "error") {
   const target = form?.querySelector("[data-form-status]");
   if (!target) return;
-  target.textContent = message;
+  target.textContent = getApiErrorMessage(message);
   target.dataset.state = state;
+}
+
+export function reportFatal(error, context = "page") {
+  const message = getApiErrorMessage(error);
+  console.error("COVARA page error", {
+    context,
+    status: error?.status || 0,
+    kind: error?.kind || "unknown"
+  });
+  const content = document.querySelector("#page-content");
+  if (content) {
+    content.innerHTML = pageLayout({
+      kicker: "COVARA",
+      title: "Unable to load this page",
+      copy: message,
+      content: stateCard("Connection required", message, "error", `<a class="button button--quiet" href="${homeUrl()}">Return to sign in</a>`)
+    });
+  } else {
+    const status = document.querySelector("[data-form-status]");
+    if (status) status.textContent = message;
+  }
+  return message;
 }
 
 export async function requireAuth() {
@@ -130,15 +156,29 @@ export function initShell(user = null) {
   document.querySelector("#site-footer")?.replaceWith(document.createRange().createContextualFragment(shellFooter()));
   document.querySelector("[data-current-year]")?.append(new Date().getFullYear());
   document.querySelector("[data-theme-toggle]")?.addEventListener("click", cycleTheme);
-  document.querySelector("[data-sign-out]")?.addEventListener("click", async () => {
-    try { await api.logout(); } finally { window.location.replace(homeUrl()); }
+  document.querySelector("[data-sign-out]")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await api.logout();
+      window.location.replace(homeUrl());
+    } catch (error) {
+      button.disabled = false;
+      button.title = getApiErrorMessage(error);
+      console.error("COVARA logout failed", {
+        status: error?.status || 0,
+        kind: error?.kind || "unknown"
+      });
+      const footer = document.querySelector("[data-footer-status]");
+      if (footer) footer.textContent = getApiErrorMessage(error);
+    }
   });
   document.addEventListener("click", (event) => {
     const menu = document.querySelector(".page-menu[open]");
     if (menu && !menu.contains(event.target)) menu.removeAttribute("open");
   });
   window.addEventListener("online", () => checkBackend());
-  window.addEventListener("offline", () => setConnection(false));
+  window.addEventListener("offline", () => setConnection("offline"));
   applyTheme();
   checkBackend();
 }
@@ -147,9 +187,9 @@ export async function boot({ auth = false, page }) {
   if (auth) {
     let session = null;
     try { session = await api.me(); } catch (error) {
-      if (error.status !== 401 && page !== "index") {
-        document.querySelector("[data-page-error]")?.replaceChildren(document.createTextNode(error.message));
-      }
+      initShell(null);
+      if (error.status !== 401) throw error;
+      return null;
     }
     if (session?.user) {
       window.location.replace(pageUrl("dashboard"));
@@ -165,7 +205,9 @@ export async function boot({ auth = false, page }) {
 
 export function registerServiceWorker() {
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register(`${rootPath}/service-worker.js`, { scope: `${rootPath}/` }).catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker
+      .register(`${rootPath}/service-worker.js`, { scope: `${rootPath}/` })
+      .catch((error) => console.warn("COVARA service worker registration failed", { message: error?.message })));
   }
 }
 

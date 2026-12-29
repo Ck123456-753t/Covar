@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { boot, dateLabel, decodeMessage, encodeMessage, esc, pageLayout, pageUrl, randomNonce, stateCard, formData, setFormStatus } from "./page-shell.js";
+import { boot, dateLabel, decodeMessage, encodeMessage, esc, pageLayout, pageUrl, randomNonce, reportFatal, stateCard, formData, setFormStatus } from "./page-shell.js";
 
 const content = document.querySelector("#page-content");
 const query = new URLSearchParams(location.search);
@@ -43,4 +43,4 @@ async function main() {
   } catch (error) { content.innerHTML = pageLayout({ kicker: "Private conversation", title: "Conversation unavailable", content: stateCard("Could not load messages", error.message, "error") }); }
 }
 
-main().catch(() => {});
+main().catch((error) => reportFatal(error, "conversation"));

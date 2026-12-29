@@ -1,4 +1,4 @@
-import { boot, pageLayout } from "./page-shell.js";
+import { boot, pageLayout, reportFatal } from "./page-shell.js";
 const content = document.querySelector("#page-content");
 async function main() { await boot({ page: "security" }); content.innerHTML = pageLayout({ kicker: "Security", title: "Security information", copy: "Understand how COVARA protects your account and where encryption is still in development.", content: `<section class="card settings-panel"><div class="security-note"><strong>Sessions</strong><span>Sessions are HTTP-only, expiring, revocable, and checked against the backend on every private request.</span></div><div class="security-note"><strong>Message transport</strong><span>COVARA requires ciphertext, nonce, and protocol metadata. The server does not accept a plaintext message field.</span></div><div class="security-note"><strong>End-to-end encryption</strong><span>Signal Protocol integration is still in development. Do not treat the current ciphertext transport as complete E2EE.</span></div><div class="security-note"><strong>Administrator access</strong><span>Administrators can manage operational accounts and statistics, but cannot access private keys or decrypted conversations.</span></div></section>` }); }
-main().catch(() => {});
+main().catch((error) => reportFatal(error, "security"));

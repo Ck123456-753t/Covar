@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { boot, formData, pageUrl, setFormStatus } from "./page-shell.js";
+import { boot, formData, pageUrl, reportFatal, setFormStatus } from "./page-shell.js";
 
 const page = document.body.dataset.page;
 
@@ -38,4 +38,4 @@ document.querySelector("#recovery-form")?.addEventListener("submit", (event) => 
   submit(event.currentTarget, (body) => api.recovery(body));
 });
 
-boot({ auth: true, page }).catch(() => {});
+boot({ auth: true, page }).catch((error) => reportFatal(error, `auth:${page}`));

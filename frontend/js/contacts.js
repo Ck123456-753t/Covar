@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { boot, esc, idOf, listFrom, nameOf, pageLayout, setFormStatus, stateCard } from "./page-shell.js";
+import { boot, esc, idOf, listFrom, nameOf, pageLayout, reportFatal, setFormStatus, stateCard } from "./page-shell.js";
 
 const content = document.querySelector("#page-content");
 
@@ -21,4 +21,4 @@ async function main() {
   } catch (error) { content.innerHTML = pageLayout({ kicker: "People", title: "Contacts unavailable", content: stateCard("Could not load contacts", error.message, "error") }); }
 }
 
-main().catch(() => {});
+main().catch((error) => reportFatal(error, "contacts"));

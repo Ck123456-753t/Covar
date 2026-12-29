@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { boot, dateLabel, esc, idOf, listFrom, nameOf, pageLayout, pageUrl, stateCard } from "./page-shell.js";
+import { boot, dateLabel, esc, idOf, listFrom, nameOf, pageLayout, pageUrl, reportFatal, stateCard } from "./page-shell.js";
 
 const content = document.querySelector("#page-content");
 
@@ -30,4 +30,4 @@ async function main() {
   }
 }
 
-main().catch(() => {});
+main().catch((error) => reportFatal(error, "dashboard"));

@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { boot, dateLabel, esc, idOf, listFrom, pageLayout, pageUrl, stateCard } from "./page-shell.js";
+import { boot, dateLabel, esc, idOf, listFrom, pageLayout, pageUrl, reportFatal, stateCard } from "./page-shell.js";
 
 const content = document.querySelector("#page-content");
 const searchForm = (action = "") => `<form class="search-form" data-search-form action="${action}"><label class="sr-only" for="conversation-search">Search conversations</label><input id="conversation-search" name="q" type="search" placeholder="Search conversations" autocomplete="off"><button class="button button--quiet" type="submit">Search</button></form>`;
@@ -27,4 +27,4 @@ async function main() {
   } catch (error) { content.innerHTML = pageLayout({ kicker: "Messages", title: "Conversations unavailable", content: stateCard("Could not load conversations", error.message, "error") }); }
 }
 
-main().catch(() => {});
+main().catch((error) => reportFatal(error, "conversations"));

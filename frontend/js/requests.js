@@ -1,5 +1,5 @@
 import { api } from "./api.js";
-import { boot, esc, idOf, listFrom, nameOf, pageLayout, setFormStatus, stateCard } from "./page-shell.js";
+import { boot, esc, idOf, listFrom, nameOf, pageLayout, reportFatal, setFormStatus, stateCard } from "./page-shell.js";
 
 const content = document.querySelector("#page-content");
 function requestRows(items, received) {
@@ -19,4 +19,4 @@ async function main() {
   } catch (error) { content.querySelector("[data-requests]").innerHTML = stateCard("Requests unavailable", error.message, "error"); }
 }
 
-main().catch(() => {});
+main().catch((error) => reportFatal(error, "requests"));

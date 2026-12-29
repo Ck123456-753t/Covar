@@ -52,7 +52,10 @@ Serve `/frontend` from a static server during development, for example:
 python3 -m http.server 8080 --directory frontend
 ```
 
-Set `CLIENT_ORIGIN=http://localhost:8080` in the backend environment.
+Set `CLIENT_ORIGIN=https://covar-mobile.vercel.app,http://localhost:8080` in the
+backend environment. Production sessions use secure cross-site cookies so the
+static Vercel frontend can persist the Render session; keep `TRUST_PROXY=true`
+when deploying behind Render's proxy.
 
 ## Testing and deployment
 
