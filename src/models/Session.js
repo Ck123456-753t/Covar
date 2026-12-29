@@ -14,7 +14,7 @@ const sessionSchema = new mongoose.Schema({
     default: null,
     immutable: true
   },
-  tokenHash: {
+  sessionIdHash: {
     type: String,
     required: true,
     unique: true,
@@ -51,7 +51,7 @@ const sessionSchema = new mongoose.Schema({
   strict: "throw"
 });
 
-sessionSchema.index({ tokenHash: 1 }, { unique: true });
+sessionSchema.index({ sessionIdHash: 1 }, { unique: true });
 sessionSchema.index({ userId: 1, revokedAt: 1, expiresAt: 1 });
 sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 

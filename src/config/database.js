@@ -53,6 +53,10 @@ export function databaseStatus() {
   return state.status;
 }
 
+export function isDatabaseConnected() {
+  return databaseStatus() === "connected";
+}
+
 export async function disconnectDatabase() {
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();

@@ -1,9 +1,25 @@
 import express from "express";
+import { randomBytes } from "node:crypto";
+import session from "express-session";
 import helmet from "helmet";
 import cors from "cors";
 import { rateLimit } from "express-rate-limit";
+import MongoStore from "connect-mongo";
 
 import { databaseStatus } from "./config/database.js";
+import { getConfig } from "./config/env.js";
+import { createAuthRouter } from "./routes/auth.js";
+import { createUsersRouter } from "./routes/users.js";
+import { createPrivacyRouter } from "./routes/privacy.js";
+import { createDevicesRouter } from "./routes/devices.js";
+import { createContactsRouter } from "./routes/contacts.js";
+import { createConversationsRouter } from "./routes/conversations.js";
+import { createGroupsRouter } from "./routes/groups.js";
+import { createAttachmentsRouter } from "./routes/attachments.js";
+import { createNotificationsRouter } from "./routes/notifications.js";
+import { createAdminRouter } from "./routes/admin.js";
+import { createMessagesRouter } from "./routes/messages.js";
+import { csrfProtection } from "./middleware/auth.js";
 
 const API_PREFIX = "/api/v1";
 
@@ -19,14 +35,14 @@ function allowedOrigins() {
  * This keeps route tests deterministic and lets the frontend work while the
  * optional development database is unavailable.
  */
-export function createApp({ getDatabaseStatus = databaseStatus } = {}) {
+export function createApp({ getDatabaseStatus = databaseStatus, config = getConfig() } = {}) {
   const app = express();
-  const origins = allowedOrigins();
+  const origins = config.clientOrigins.length ? config.clientOrigins : allowedOrigins();
 
   app.disable("x-powered-by");
   app.set("json replacer", (_key, value) => value);
 
-  if (process.env.NODE_ENV === "production") {
+  if (config.trustProxy || config.nodeEnv === "production") {
     app.set("trust proxy", 1);
   }
 
@@ -48,6 +64,26 @@ export function createApp({ getDatabaseStatus = databaseStatus } = {}) {
     limit: "32kb",
     strict: true
   }));
+  const sessionOptions = {
+    name: config.sessionCookieName,
+    secret: config.sessionSecret || "development-only-session-secret-change-me-please",
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: config.nodeEnv === "production",
+      maxAge: config.sessionMaxAge
+    }
+  };
+  if (config.mongodbUri && getDatabaseStatus() === "connected") {
+    sessionOptions.store = MongoStore.create({ mongoUrl: config.mongodbUri, dbName: config.mongodbDbName });
+  } else if (config.nodeEnv === "production") {
+    throw new Error("COVARA CONFIGURATION INVALID: production requires a connected MongoDB session store");
+  }
+  app.use(session(sessionOptions));
+  app.use(csrfProtection);
   app.use(rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 100,
@@ -91,6 +127,25 @@ export function createApp({ getDatabaseStatus = databaseStatus } = {}) {
     });
   });
 
+  app.get(`${API_PREFIX}/auth/csrf`, (req, res) => {
+    if (!req.session.csrfToken) {
+      req.session.csrfToken = randomBytes(32).toString("base64url");
+    }
+    req.session.save(() => res.set("Cache-Control", "no-store").json({ csrfToken: req.session.csrfToken }));
+  });
+
+  app.use(`${API_PREFIX}/auth`, createAuthRouter({ getDatabaseStatus, config }));
+  app.use(`${API_PREFIX}/users`, createUsersRouter());
+  app.use(`${API_PREFIX}/privacy`, createPrivacyRouter());
+  app.use(`${API_PREFIX}/devices`, createDevicesRouter());
+  app.use(`${API_PREFIX}/contacts`, createContactsRouter());
+  app.use(`${API_PREFIX}/conversations`, createConversationsRouter());
+  app.use(`${API_PREFIX}/messages`, createMessagesRouter());
+  app.use(`${API_PREFIX}/groups`, createGroupsRouter());
+  app.use(`${API_PREFIX}/attachments`, createAttachmentsRouter());
+  app.use(`${API_PREFIX}/notifications`, createNotificationsRouter());
+  app.use(`${API_PREFIX}/admin`, createAdminRouter());
+
   app.use((_req, res) => {
     res.status(404).json({
       error: "RESOURCE_NOT_FOUND"
@@ -102,9 +157,12 @@ export function createApp({ getDatabaseStatus = databaseStatus } = {}) {
       return;
     }
 
-    const status = error.message === "CORS_ORIGIN_NOT_ALLOWED" ? 403 : 500;
+    const status = error.message === "CORS_ORIGIN_NOT_ALLOWED" ? 403 : error.status || 500;
+    if (status >= 500 && config.nodeEnv !== "production") console.error("COVARA REQUEST ERROR:", error.message);
     res.status(status).json({
-      error: status === 403 ? "CORS_ORIGIN_NOT_ALLOWED" : "INTERNAL_SERVER_ERROR"
+      error: error.code || (status === 403 ? "CORS_ORIGIN_NOT_ALLOWED" : "INTERNAL_SERVER_ERROR"),
+      ...(error.details ? { details: error.details } : {}),
+      ...(config.nodeEnv === "production" ? {} : { message: error.message })
     });
   });
 

@@ -2,20 +2,24 @@ import "dotenv/config";
 
 import { createServer } from "node:http";
 
-import { createApp } from "./app.js";
 import { getConfig } from "./config/env.js";
 import {
   connectDatabase,
+  databaseStatus,
   disconnectDatabase
 } from "./config/database.js";
+import { attachSocketServer } from "./socket/index.js";
 
-const app = createApp();
-const server = createServer(app);
 const config = getConfig();
+let server;
 
 async function startServer() {
   try {
     await connectDatabase();
+    const { createApp } = await import("./app.js");
+    const app = createApp({ config });
+    server = createServer(app);
+    attachSocketServer(server, { config, getDatabaseStatus: databaseStatus });
 
     server.listen(config.port, "0.0.0.0", () => {
       console.log("--------------------------------");
@@ -33,6 +37,10 @@ async function startServer() {
 
 async function shutdown(signal) {
   console.log(`COVARA SHUTDOWN: ${signal}`);
+  if (!server) {
+    await disconnectDatabase();
+    process.exit(0);
+  }
   server.close(async () => {
     await disconnectDatabase();
     process.exit(0);
