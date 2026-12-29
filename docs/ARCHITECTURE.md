@@ -3,7 +3,9 @@
 ## Product and runtime
 
 - Product: COVARA — “Your circle. Your conversations.”
-- Frontend: static HTML, CSS, and vanilla JavaScript PWA.
+- Frontend: standalone static HTML pages, shared CSS, and vanilla JavaScript PWA
+  modules. Each user-facing view has its own HTML document under
+  `frontend/pages/`; shared navigation is injected by `frontend/js/page-shell.js`.
 - Backend: Node.js 24+, Express 5, Mongoose, MongoDB, Socket.IO.
 - Backend port: `5001`.
 - Database name: `Covar`.
@@ -19,6 +21,10 @@ statistics but cannot access private keys or decrypted conversations.
 
 The service worker caches only the public application shell. It excludes API,
 Socket.IO, cross-origin, non-GET, and private responses.
+
+Navigation uses real links and a responsive dropdown menu rather than keeping
+all views inside one client-side route. This makes browser history, bookmarks,
+refreshes, and direct page URLs work without changing the security boundary.
 
 ## API structure
 

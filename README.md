@@ -20,6 +20,10 @@ vanilla-JavaScript Progressive Web App with an Express 5/MongoDB backend.
 - Authenticated Socket.IO connections with conversation membership checks for
   room joins, typing, presence, and message acknowledgements.
 - Installable PWA shell with light/dark/system themes and an offline public shell.
+- Standalone frontend pages under `frontend/pages/` with browser navigation,
+  direct URLs, refresh-safe state, and a responsive dropdown menu linking to
+  dashboard, conversations, contacts, requests, groups, notifications, profile,
+  settings, privacy, devices, and security.
 
 **End-to-end encryption is not claimed as complete.** The backend accepts and
 stores ciphertext plus protocol metadata and never accepts a plaintext message

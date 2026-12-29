@@ -1,0 +1,12 @@
+import { api } from "./api.js";
+import { boot, esc, idOf, listFrom, pageLayout, pageUrl, setFormStatus, stateCard } from "./page-shell.js";
+
+const content = document.querySelector("#page-content");
+function rows(groups) { if (!groups.length) return stateCard("No groups yet", "Create a group for family, friends, or a shared circle.", "empty"); return `<div class="contact-list">${groups.map((group) => `<div class="contact-row"><span class="avatar">${esc((group.name?.[0] || "G").toUpperCase())}</span><div><strong>${esc(group.name)}</strong><small>${esc(group.role || "Member")}</small></div><a class="button button--quiet" href="${pageUrl("group-info")}?id=${encodeURIComponent(idOf(group))}">Group info</a></div>`).join("")}</div>`; }
+async function main() {
+  await boot({ page: "groups" });
+  content.innerHTML = pageLayout({ kicker: "People", title: "Groups", copy: "Shared conversations with the people who matter.", content: `<section class="card settings-panel"><p class="eyebrow">Create a circle</p><h2>New group</h2><form id="group-form"><div class="field"><label for="group-name">Group name</label><input id="group-name" name="name" required maxlength="120"></div><div class="field"><label for="group-members">Member IDs</label><input id="group-members" name="memberIds" placeholder="Optional, comma-separated user IDs"><small class="field__hint">You can add members later from group information.</small></div><button class="button button--primary" type="submit">Create group</button><p class="form-status" data-form-status role="status"></p></form></section><section class="card list-panel" data-groups>${stateCard("Loading groups", "Fetching groups…", "loading")}</section>` });
+  content.querySelector("#group-form").addEventListener("submit", async (event) => { event.preventDefault(); const form = event.currentTarget; try { const data = Object.fromEntries(new FormData(form).entries()); data.memberIds = data.memberIds ? data.memberIds.split(",").map((id) => id.trim()).filter(Boolean) : []; await api.createGroup(data); form.reset(); setFormStatus(form, "Group created.", "success"); main(); } catch (error) { setFormStatus(form, error.message); } });
+  try { const result = await api.groups(); content.querySelector("[data-groups]").innerHTML = rows(listFrom(result, "groups")); } catch (error) { content.querySelector("[data-groups]").innerHTML = stateCard("Groups unavailable", error.message, "error"); }
+}
+main().catch(() => {});

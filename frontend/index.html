@@ -1,47 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page="index">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#174b35">
-    <meta name="description" content="COVARA is a calm, private place for meaningful conversations.">
-    <meta name="color-scheme" content="light dark">
-    <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="./css/variables.css">
-    <link rel="stylesheet" href="./css/base.css">
-    <link rel="stylesheet" href="./css/components.css">
-    <link rel="stylesheet" href="./css/layout.css">
-    <title>COVARA — Your circle. Your conversations.</title>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#174b35"><meta name="description" content="COVARA is a calm, private place for meaningful conversations."><meta name="color-scheme" content="light dark">
+    <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./css/variables.css"><link rel="stylesheet" href="./css/base.css"><link rel="stylesheet" href="./css/components.css"><link rel="stylesheet" href="./css/layout.css"><title>Sign in — COVARA</title>
   </head>
-  <body>
-    <div class="app-shell" id="app-shell">
-      <header class="site-header" id="site-header" aria-label="COVARA header">
-        <a class="brand" href="./" data-action="home" aria-label="COVARA home">
-          <img class="brand__mark" src="./assets/logo.svg" alt="">
-          <span class="brand__name">COVARA</span>
-        </a>
-        <div class="header-actions">
-          <span class="connection-status" id="connection-status" role="status">Checking connection…</span>
-          <button class="button button--quiet theme-toggle" id="theme-toggle" type="button" aria-label="Change theme">
-            <span aria-hidden="true">◐</span><span>Theme</span>
-          </button>
-          <button class="button button--quiet" id="header-logout" data-action="logout" type="button" hidden>Sign out</button>
-        </div>
-      </header>
-
-      <div class="offline-banner" id="offline-banner" role="status" hidden>
-        <span aria-hidden="true">⌁</span> You are offline. Changes will not be sent until a connection is available.
-      </div>
-
-      <main id="app-root" tabindex="-1"></main>
-
-      <footer class="site-footer">
-        <span>© <span id="current-year"></span> COVARA</span>
-        <span class="footer-separator" aria-hidden="true"></span>
-        <span id="footer-status">Private by design</span>
-      </footer>
-    </div>
-    <script type="module" src="./js/app.js"></script>
+  <body data-root="." data-auth="guest">
+    <div class="app-shell"><header id="site-header"></header><div class="offline-banner" data-offline-banner role="status" hidden>You are offline. Changes will not be sent until a connection is available.</div>
+      <main class="auth-shell"><div class="auth-intro"><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Private by design</p><h1>Your circle.<br><em>Your conversations.</em></h1><p class="hero__copy">A calm, private place for the people you trust. Stay close without the noise.</p><div class="hero__notes"><span>Open registration</span><span>No advertising</span><span>Built for your privacy</span></div></div>
+        <section class="card auth-card"><div class="auth-tabs" role="tablist" aria-label="Account access"><a class="tab is-active" href="./index.html">Sign in</a><a class="tab" href="./pages/register.html">Create account</a></div><p class="eyebrow">Welcome back</p><h2>Sign in to COVARA</h2><form id="login-form" novalidate><div class="field"><label for="login-email">Email address</label><input id="login-email" name="email" type="email" autocomplete="email" required></div><div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" minlength="12" required></div><button class="button button--primary button--full" type="submit">Sign in</button><p class="form-status" data-form-status role="status" aria-live="polite"></p></form><div class="card__footer"><a class="text-button" href="./pages/recovery.html">Forgot password?</a></div></section>
+      </main><footer id="site-footer"></footer>
+    </div><script type="module" src="./js/auth.js"></script>
   </body>
 </html>

@@ -58,6 +58,7 @@ export const api = {
   recovery: (body) => request("/auth/recovery", { method: "POST", body }),
   me: () => request("/auth/me"),
   conversations: (cursor = "") => request(`/conversations${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`),
+  searchConversations: (query) => request(`/conversations/search?q=${encodeURIComponent(query)}`),
   createConversation: (body) => request("/conversations", { method: "POST", body }),
   messages: (id, cursor = "", limit = 50) => {
     const params = new URLSearchParams({ limit: String(limit) });
@@ -76,7 +77,17 @@ export const api = {
   updatePrivacy: (body) => request("/privacy/settings", { method: "PATCH", body }),
   devices: () => request("/devices"),
   removeDevice: (id) => request(`/devices/${encodeURIComponent(id)}`, { method: "DELETE" }),
-  notifications: () => request("/notifications")
+  revokeAllDevices: () => request("/devices/revoke-all", { method: "POST" }),
+  notifications: () => request("/notifications"),
+  markNotificationRead: (id) => request(`/notifications/${encodeURIComponent(id)}/read`, { method: "POST" }),
+  readAllNotifications: () => request("/notifications/read-all", { method: "POST" }),
+  groups: () => request("/groups"),
+  group: (id) => request(`/groups/${encodeURIComponent(id)}`),
+  createGroup: (body) => request("/groups", { method: "POST", body }),
+  addGroupMember: (id, body) => request(`/groups/${encodeURIComponent(id)}/members`, { method: "POST", body }),
+  removeGroupMember: (id, userId) => request(`/groups/${encodeURIComponent(id)}/members/${encodeURIComponent(userId)}`, { method: "DELETE" }),
+  blockContact: (id) => request(`/contacts/${encodeURIComponent(id)}/block`, { method: "POST" }),
+  unblockContact: (id) => request(`/contacts/${encodeURIComponent(id)}/block`, { method: "DELETE" })
 };
 
 export function checkHealth() { return api.health(); }

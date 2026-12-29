@@ -32,6 +32,8 @@ requirement and has been removed.
   conversations, contacts/requests, groups, privacy, devices, notifications,
   profile, security information, error/loading/empty/offline states, manifest,
   and a public-only service-worker cache.
+- Refactored the frontend from one SPA document into 15 standalone HTML pages
+  with shared page-shell navigation and direct browser URLs.
 - Documentation and tests updated to describe the real boundary honestly.
 
 ## Verification

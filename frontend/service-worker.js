@@ -1,4 +1,4 @@
-const CACHE_NAME = "covara-shell-v2";
+const CACHE_NAME = "covara-shell-v3";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -8,9 +8,39 @@ const SHELL_ASSETS = [
   "./css/base.css",
   "./css/components.css",
   "./css/layout.css",
-  "./js/app.js",
+  "./js/auth.js",
   "./js/api.js",
-  "./js/config.js"
+  "./js/config.js",
+  "./js/page-shell.js",
+  "./js/page-utils.js",
+  "./js/dashboard.js",
+  "./js/conversations.js",
+  "./js/conversation.js",
+  "./js/contacts.js",
+  "./js/requests.js",
+  "./js/groups.js",
+  "./js/group-info.js",
+  "./js/notifications.js",
+  "./js/profile.js",
+  "./js/settings.js",
+  "./js/privacy.js",
+  "./js/devices.js",
+  "./js/security.js",
+  "./pages/register.html",
+  "./pages/recovery.html",
+  "./pages/dashboard.html",
+  "./pages/conversations.html",
+  "./pages/conversation.html",
+  "./pages/contacts.html",
+  "./pages/requests.html",
+  "./pages/groups.html",
+  "./pages/group-info.html",
+  "./pages/notifications.html",
+  "./pages/profile.html",
+  "./pages/settings.html",
+  "./pages/privacy.html",
+  "./pages/devices.html",
+  "./pages/security.html"
 ];
 
 self.addEventListener("install", (event) => {
