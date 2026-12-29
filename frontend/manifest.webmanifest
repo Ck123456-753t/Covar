@@ -1,0 +1,19 @@
+{
+  "name": "COVARA — Your circle. Your conversations.",
+  "short_name": "COVARA",
+  "description": "A calm, private place for meaningful conversations.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f7f1",
+  "theme_color": "#174b35",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "./assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">COVARA mark</title>
+  <desc id="desc">Two warm green shapes forming a protected circle</desc>
+  <rect width="128" height="128" rx="32" fill="#174B35"/>
+  <path d="M38 67c0-18 12-31 29-31 11 0 20 5 25 14l-12 8c-3-5-7-8-13-8-8 0-14 7-14 17s6 17 14 17c6 0 10-3 13-8l12 8c-5 9-14 14-25 14-17 0-29-13-29-31Z" fill="#A9C7A1"/>
+  <circle cx="91" cy="36" r="9" fill="#E8C94A"/>
+</svg>
